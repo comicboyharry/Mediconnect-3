@@ -1,0 +1,33 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Next.js
+/.next/
+/out/
+/build
+
+# Local data & SQLite dev database (NEVER commit)
+/.data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+
+# Environment & secrets (NEVER commit)
+.env
+.env.local
+.env.*.local
+.dev-credentials.local.md
+
+# Testing & coverage
+/coverage
+
+# Misc
+.DS_Store
+*.pem
+*.log
+next-env.d.ts
+*.tsbuildinfo
+.vercel

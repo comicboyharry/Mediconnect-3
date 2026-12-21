@@ -1,0 +1,39 @@
+{
+  "name": "mediconnect-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "MediConnect V2 — Healthcare Membership & Partner Benefits Platform",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0 --port 3000",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0 --port 3000",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "seed:dev": "tsx scripts/seed-dev.ts",
+    "cleanup:dev": "tsx scripts/cleanup-dev-accounts.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "verify:e2e": "tsx scripts/verify-e2e-flows.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.50.0",
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.4",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "recharts": "^2.15.3",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
