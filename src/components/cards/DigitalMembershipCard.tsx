@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Download, Printer, ShieldCheck, Users } from 'lucide-react';
+import { ReactiveTiltCard } from '@/components/reactive/ReactiveFX';
 import type { MembershipSummary } from '@/lib/types';
 import { formatCardExpiry, formatIstDate } from '@/lib/dates';
 
@@ -24,7 +25,8 @@ export function DigitalMembershipCard({
     const payload = `${origin}/verify/${encodeURIComponent(membership.qrToken)}`;
     QRCode.toDataURL(payload, {
       width: 240,
-      margin: 1,
+      margin: 2,
+      errorCorrectionLevel: 'H',
       color: { dark: '#0f172a', light: '#ffffff' },
     })
       .then(setQrDataUrl)
@@ -128,11 +130,12 @@ export function DigitalMembershipCard({
 
   return (
     <div className="space-y-3">
-      <div
-        className={`relative overflow-hidden rounded-3xl p-6 sm:p-7 text-white shadow-pass-glow ${
-          isFamily ? 'mc-pass-family' : 'mc-pass-individual'
-        }`}
-      >
+      <ReactiveTiltCard maxTilt={6} ring>
+        <div
+          className={`relative overflow-hidden rounded-[22px] p-6 sm:p-7 text-white shadow-pass-glow ring-1 ring-white/15 ${
+            isFamily ? 'mc-pass-family' : 'mc-pass-individual'
+          }`}
+        >
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -left-16 -bottom-16 h-44 w-44 rounded-full bg-brand-300/15 blur-2xl" />
 
@@ -184,7 +187,7 @@ export function DigitalMembershipCard({
           </div>
 
           {qrDataUrl && (
-            <div className="shrink-0 self-start sm:self-end rounded-2xl bg-white p-2 shadow-lg">
+            <div data-qr-surface="true" className="shrink-0 self-start sm:self-end rounded-2xl bg-white p-2 shadow-lg">
               <img src={qrDataUrl} alt="Membership verification QR code" className="h-24 w-24 sm:h-28 sm:w-28" />
               <div className="mt-1 text-center text-[9px] font-bold uppercase tracking-wider text-slate-500">
                 Scan to Verify
@@ -199,7 +202,8 @@ export function DigitalMembershipCard({
           <span className="rounded-md bg-white/10 px-2 py-0.5">Cardiac 20%</span>
           <span className="rounded-md bg-white/10 px-2 py-0.5">Admission 10%</span>
         </div>
-      </div>
+        </div>
+      </ReactiveTiltCard>
 
       {showActions && (
         <div className="no-print flex flex-wrap gap-2.5">

@@ -24,10 +24,13 @@ const config: Config = {
         trust: {
           50: '#eff6ff',
           100: '#dbeafe',
+          200: '#bfdbfe',
           500: '#3b82f6',
           600: '#2563eb',
           700: '#1d4ed8',
+          800: '#1e40af',
           900: '#1e3a8a',
+          950: '#172554',
         },
       },
       fontFamily: {
@@ -35,9 +38,15 @@ const config: Config = {
         display: ['var(--font-display)', 'var(--font-body)', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(13, 148, 136, 0.04)',
-        'card-lg': '0 20px 45px -15px rgba(15, 23, 42, 0.10), 0 8px 18px -4px rgba(13, 148, 136, 0.06)',
-        'pass-glow': '0 24px 48px -12px rgba(13, 148, 136, 0.35)',
+        card: 'var(--mc-shadow)',
+        'card-lg': 'var(--mc-shadow-lg)',
+        'pass-glow': 'var(--mc-pass-shadow)',
+      },
+      animation: {
+        'gradient-x': 'mcGradientShift 9s ease infinite',
+        'aurora-float': 'mcAuroraFloat 16s ease-in-out infinite',
+        'aurora-float-slow': 'mcAuroraFloatReverse 22s ease-in-out infinite',
+        'badge-pop': 'mcBadgePop 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from '@/components/brand/AppShell';
 import { OnlineIndividualCheckoutModal } from '@/components/checkout/OnlineIndividualCheckoutModal';
+import { ReactiveSpotlightCard } from '@/components/reactive/ReactiveFX';
 import { formatINR } from '@/lib/money';
 import type { DiscountPolicy, MembershipPlan, SafeUser } from '@/lib/types';
 
@@ -96,7 +97,7 @@ export default function PlansPage() {
             Membership Plans · Indore Launch Pricing
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-            Simple, honest annual membership plans
+            Simple, honest <span className="mc-gradient-text">annual membership</span> plans
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
             Activate the <strong>Individual Pass ({formatINR(individualPricePaise)}/yr)</strong> online in seconds, or choose our <strong>cash-assisted Family Pass ({formatINR(familyPricePaise)}/yr)</strong> covering up to 5 members.
@@ -137,10 +138,10 @@ export default function PlansPage() {
         ) : (
           <div className="grid gap-6 lg:grid-cols-2 items-stretch">
             {/* Individual Card (Online Allowed) */}
-            <div className="mc-card p-6 sm:p-8 flex flex-col justify-between border-brand-200">
+            <ReactiveSpotlightCard className="p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 border border-brand-200 px-3 py-1 text-xs font-bold text-brand-800">
+                  <span className="mc-comic-badge inline-flex items-center gap-1.5 rounded-full bg-brand-50 border border-brand-200 px-3 py-1 text-xs font-bold text-brand-800">
                     <Sparkles className="h-3.5 w-3.5" />
                     Online Checkout Supported
                   </span>
@@ -159,7 +160,7 @@ export default function PlansPage() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className="font-display text-3xl sm:text-4xl font-extrabold text-brand-700 tabular-nums">
+                    <div className="font-display text-3xl sm:text-4xl font-extrabold mc-gradient-text tabular-nums">
                       {formatINR(individualPricePaise)}
                     </div>
                     <div className="text-xs text-slate-500 tabular-nums">
@@ -194,7 +195,7 @@ export default function PlansPage() {
                 </ul>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-100 space-y-3">
+              <div className="mt-8 pt-6 border-t mc-divider space-y-3">
                 <button
                   type="button"
                   onClick={handleBuyIndividual}
@@ -213,16 +214,13 @@ export default function PlansPage() {
                   )}
                 </div>
               </div>
-            </div>
+            </ReactiveSpotlightCard>
 
             {/* Family Card (Strictly Cash-Assisted — NEVER Online Checkout) */}
-            <div
-              id="family-cash"
-              className="mc-card p-6 sm:p-8 flex flex-col justify-between border-trust-200 bg-gradient-to-br from-white via-white to-trust-50/50"
-            >
-              <div>
+            <ReactiveSpotlightCard className="p-6 sm:p-8 flex flex-col justify-between">
+              <div id="family-cash">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-trust-900 px-3 py-1 text-xs font-bold text-white">
+                  <span className="mc-comic-badge inline-flex items-center gap-1.5 rounded-full bg-trust-900 px-3 py-1 text-xs font-bold text-white">
                     <Banknote className="h-3.5 w-3.5" />
                     Cash-Assisted Only (No Online Payment)
                   </span>
@@ -241,7 +239,7 @@ export default function PlansPage() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className="font-display text-3xl sm:text-4xl font-extrabold text-trust-900 tabular-nums">
+                    <div className="font-display text-3xl sm:text-4xl font-extrabold mc-gradient-text tabular-nums">
                       {formatINR(familyPricePaise)}
                     </div>
                     <div className="text-xs text-slate-500 tabular-nums">
@@ -298,7 +296,7 @@ export default function PlansPage() {
                   )}
                 </div>
               </div>
-            </div>
+            </ReactiveSpotlightCard>
           </div>
         )}
 

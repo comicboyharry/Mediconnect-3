@@ -166,29 +166,29 @@ export function SavingsEstimator({
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl bg-slate-200/80 p-1 self-start sm:self-center">
+        <div className="inline-flex rounded-xl bg-slate-200/80 p-1 self-start sm:self-center gap-1">
           <button
             type="button"
             onClick={() => setSelectedPlan('individual')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition tabular-nums min-h-[40px] ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition tabular-nums min-h-[40px] ${
               selectedPlan === 'individual'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'mc-pill-active shadow-sm'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-brand-600" />
+            <ShieldCheck className="h-3.5 w-3.5" />
             Individual · {formatINR(individualPricePaise)}
           </button>
           <button
             type="button"
             onClick={() => setSelectedPlan('family')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition tabular-nums min-h-[40px] ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition tabular-nums min-h-[40px] ${
               selectedPlan === 'family'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'mc-pill-active shadow-sm'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Users className="h-3.5 w-3.5 text-trust-600" />
+            <Users className="h-3.5 w-3.5" />
             Family · {formatINR(familyPricePaise)}
           </button>
         </div>
@@ -267,7 +267,7 @@ export function SavingsEstimator({
                       onClick={() => adjustQty(svc.id, -1)}
                       disabled={qty === 0}
                       aria-label={`Decrease ${svc.name}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-35"
+                      className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-35"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
@@ -276,7 +276,7 @@ export function SavingsEstimator({
                       type="button"
                       onClick={() => adjustQty(svc.id, 1)}
                       aria-label={`Increase ${svc.name}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -288,8 +288,18 @@ export function SavingsEstimator({
         </div>
 
         {/* Right: Honest math summary */}
-        <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-200 bg-slate-900 p-5 sm:p-6 text-white flex flex-col justify-between">
-          <div className="space-y-4">
+        <div
+          className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-200 p-5 sm:p-6 text-white flex flex-col justify-between relative overflow-hidden"
+          style={{ background: 'var(--mc-pass-ind)' }}
+        >
+          <div
+            className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full opacity-25"
+            style={{
+              backgroundImage: 'radial-gradient(rgba(255,255,255,0.45) 1.6px, transparent 1.8px)',
+              backgroundSize: '10px 10px',
+            }}
+          />
+          <div className="space-y-4 relative z-[1]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-brand-300">
                 Annual Cost Breakdown
@@ -350,10 +360,10 @@ export function SavingsEstimator({
             </div>
           </div>
 
-          <div className="mt-5 space-y-2.5">
+          <div className="mt-5 space-y-2.5 relative z-[1]">
             <Link
               href="/plans"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-400 min-h-[48px]"
+              className="mc-btn-primary w-full py-3 text-sm min-h-[48px]"
             >
               <Sparkles className="h-4 w-4" />
               {selectedPlan === 'individual'

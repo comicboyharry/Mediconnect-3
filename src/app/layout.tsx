@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Outfit, Plus_Jakarta_Sans } from 'next/font/google';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { ReactiveCursorGlow } from '@/components/reactive/ReactiveFX';
 import './globals.css';
 
 const outfit = Outfit({
@@ -31,11 +33,26 @@ export const viewport: Viewport = {
   themeColor: '#0d9488',
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('mc_taste')||'clinical-aurora';var p=localStorage.getItem('mc_pattern')||'auto';var f=localStorage.getItem('mc_fx');var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(f!=='calm'&&f!=='full')f=rm?'calm':'full';var okT=['clinical-aurora','comic-halftone','risograph-manga','midnight-cyber','sunset-coral','emerald-bento','royal-violet','editorial-newsprint','liquid-pearl','high-contrast-aaa'];var okP=['auto','dots','halftone','risograph','speedburst','grid','mesh','none'];if(okT.indexOf(t)===-1)t='clinical-aurora';if(okP.indexOf(p)===-1)p='auto';var d=document.documentElement;d.setAttribute('data-taste',t);d.setAttribute('data-pattern',p);d.setAttribute('data-fx',f);}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${plusJakarta.variable}`}>
-      <body className="min-h-screen mc-bg-mesh font-sans text-slate-800 antialiased">
-        {children}
+    <html
+      lang="en"
+      data-taste="clinical-aurora"
+      data-pattern="auto"
+      data-fx="full"
+      suppressHydrationWarning
+      className={`${outfit.variable} ${plusJakarta.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen mc-bg-canvas font-sans antialiased">
+        <ThemeProvider>
+          <ReactiveCursorGlow />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

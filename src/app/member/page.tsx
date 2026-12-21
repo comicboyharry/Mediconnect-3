@@ -153,7 +153,7 @@ export default function MemberPortalPage() {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-brand-600">Member Portal</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-700">Member Portal</p>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
               {data ? `Welcome, ${data.profile.fullName}` : 'Loading your pass...'}
             </h1>

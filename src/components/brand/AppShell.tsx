@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LogOut, Menu, QrCode, ShieldCheck, UserCircle2, X, Building2, CreditCard, Home, AlertTriangle } from 'lucide-react';
 import { Logo } from './Logo';
+import { TasteStudioButton } from '@/components/theme/TasteStudio';
 import type { SafeUser } from '@/lib/types';
 import { getHomeRouteForRole, getRoleLabel } from '@/lib/rbac';
 
@@ -72,8 +73,8 @@ export function AppShell({
         </div>
       )}
 
-      <header className="no-print sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <header className="no-print mc-header sticky top-0 z-40">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Logo />
 
           <nav className="hidden md:flex items-center gap-1">
@@ -84,7 +85,7 @@ export function AppShell({
                   key={l.href}
                   href={l.href}
                   className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                    active ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    active ? 'mc-pill-active shadow-sm' : 'text-slate-600 hover:bg-slate-500/10 hover:text-slate-900'
                   }`}
                 >
                   {l.label}
@@ -117,7 +118,7 @@ export function AppShell({
               <Link
                 href="/member"
                 className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition inline-flex items-center gap-1.5 ${
-                  pathname.startsWith('/member') ? 'bg-brand-600 text-white' : 'text-slate-700 hover:bg-slate-100'
+                  pathname.startsWith('/member') ? 'mc-pill-active shadow-sm' : 'text-slate-700 hover:bg-slate-500/10'
                 }`}
               >
                 <CreditCard className="h-4 w-4" />
@@ -126,7 +127,8 @@ export function AppShell({
             )}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-2">
+            <TasteStudioButton />
             {user ? (
               <>
                 <Link
@@ -159,17 +161,20 @@ export function AppShell({
             )}
           </div>
 
-          <button
-            className="md:hidden rounded-xl border border-slate-200 p-2 text-slate-700"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="md:hidden flex items-center gap-2">
+            <TasteStudioButton compact />
+            <button
+              className="mc-taste-trigger inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {menuOpen && (
-          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1.5">
+          <div className="md:hidden border-t mc-divider bg-white px-4 py-3 space-y-1.5">
             {navLinks.map((l) => (
               <Link
                 key={l.href}
@@ -213,7 +218,7 @@ export function AppShell({
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
 
       {!hideFooter && (
-        <footer className="no-print border-t border-slate-200 bg-white mt-16">
+        <footer className="no-print mc-footer mt-16">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
             <div className="grid gap-10 md:grid-cols-4">
               <div className="md:col-span-2">
@@ -253,21 +258,21 @@ export function AppShell({
       )}
 
       {/* Mobile bottom tab bar */}
-      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-lg">
+      <nav className="no-print mc-mobile-nav md:hidden fixed bottom-0 inset-x-0 z-40">
         <div className="grid grid-cols-4 h-16">
-          <Link href="/" className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ${pathname === '/' ? 'text-brand-600' : 'text-slate-500'}`}>
+          <Link href="/" className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ${pathname === '/' ? 'text-brand-700' : 'text-slate-500'}`}>
             <Home className="h-5 w-5" />
             Home
           </Link>
-          <Link href="/partners" className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ${pathname === '/partners' ? 'text-brand-600' : 'text-slate-500'}`}>
+          <Link href="/partners" className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ${pathname === '/partners' ? 'text-brand-700' : 'text-slate-500'}`}>
             <Building2 className="h-5 w-5" />
             Partners
           </Link>
-          <Link href="/verify" className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ${pathname.startsWith('/verify') ? 'text-brand-600' : 'text-slate-500'}`}>
+          <Link href="/verify" className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ${pathname.startsWith('/verify') ? 'text-brand-700' : 'text-slate-500'}`}>
             <QrCode className="h-5 w-5" />
             Verify
           </Link>
-          <Link href={user ? getHomeRouteForRole(user.role) : '/auth'} className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ${pathname.startsWith('/member') || pathname.startsWith('/admin') || pathname.startsWith('/partner') || pathname === '/auth' ? 'text-brand-600' : 'text-slate-500'}`}>
+          <Link href={user ? getHomeRouteForRole(user.role) : '/auth'} className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold ${pathname.startsWith('/member') || pathname.startsWith('/admin') || pathname.startsWith('/partner') || pathname === '/auth' ? 'text-brand-700' : 'text-slate-500'}`}>
             <CreditCard className="h-5 w-5" />
             {user ? 'Portal' : 'Sign In'}
           </Link>

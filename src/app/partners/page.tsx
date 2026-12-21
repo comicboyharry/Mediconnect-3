@@ -16,6 +16,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { AppShell } from '@/components/brand/AppShell';
+import { ReactiveSpotlightCard } from '@/components/reactive/ReactiveFX';
 import { formatINR } from '@/lib/money';
 import type { City, DiscountPolicy, HealthcareService, Partner, ServiceCategory } from '@/lib/types';
 
@@ -148,7 +149,7 @@ export default function PartnersPage() {
               </span>
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-              Verified Partner Labs &amp; Hospitals
+              Verified <span className="mc-gradient-text">Partner Labs &amp; Hospitals</span>
             </h1>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               Search participating diagnostic centres and hospitals by city, facility type, or approved discount tier. Show your Digital Pass before billing.
@@ -322,9 +323,9 @@ export default function PartnersPage() {
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {filteredPartners.map((partner) => (
-                <article
+                <ReactiveSpotlightCard
                   key={partner.id}
-                  className="mc-card p-5 flex flex-col justify-between hover:border-brand-300 transition"
+                  className="p-5 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -400,7 +401,7 @@ export default function PartnersPage() {
                       {partner.phone}
                     </a>
                   </div>
-                </article>
+                </ReactiveSpotlightCard>
               ))}
             </div>
           )}

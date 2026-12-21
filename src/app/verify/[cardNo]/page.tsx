@@ -200,7 +200,7 @@ export default function VerifyCardParamPage() {
                 isValid ? 'border-emerald-500 bg-white' : 'border-rose-500 bg-white'
               }`}
             >
-              <div className={`px-5 py-5 sm:px-6 text-white ${isValid ? 'bg-emerald-600' : 'bg-rose-600'}`}>
+              <div className={`px-5 py-5 sm:px-6 text-white ${isValid ? 'bg-emerald-700' : 'bg-rose-700'}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     {isValid ? (
@@ -322,7 +322,7 @@ export default function VerifyCardParamPage() {
                               className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5"
                             >
                               <span className="text-xs font-bold text-slate-800">{d.label}</span>
-                              <span className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-extrabold text-white tabular-nums">
+                              <span className="rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-extrabold text-white tabular-nums">
                                 {d.discountPct}% OFF
                               </span>
                             </div>

@@ -245,7 +245,7 @@ export default function VerifyDeskPage() {
               Instant QR Verification Desk (&lt;3s)
             </div>
             <h1 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Verify MediConnect Pass
+              Verify <span className="mc-gradient-text">MediConnect Pass</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
               Scan the member&apos;s QR code or enter their Membership Number before generating the bill.{' '}
@@ -384,7 +384,7 @@ export default function VerifyDeskPage() {
               {/* Status Header */}
               <div
                 className={`px-5 py-5 sm:px-6 text-white ${
-                  isValid ? 'bg-emerald-600' : 'bg-rose-600'
+                  isValid ? 'bg-emerald-700' : 'bg-rose-700'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -511,7 +511,7 @@ export default function VerifyDeskPage() {
                               className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5"
                             >
                               <span className="text-xs font-bold text-slate-800">{d.label}</span>
-                              <span className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-extrabold text-white tabular-nums">
+                              <span className="rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-extrabold text-white tabular-nums">
                                 {d.discountPct}% OFF
                               </span>
                             </div>

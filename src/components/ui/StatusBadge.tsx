@@ -30,7 +30,7 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
   const text = label || status.replace(/_/g, ' ');
 
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap ${cls}`}>
+    <span className={`mc-comic-badge inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap ${cls}`}>
       {text}
     </span>
   );

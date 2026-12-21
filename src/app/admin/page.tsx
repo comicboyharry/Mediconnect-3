@@ -615,7 +615,7 @@ export default function AdminConsolePage() {
                         {m.effectiveStatus === 'expired' && hasPermission(role, 'members.renew') && (
                           <button
                             onClick={() => handleRenew(m)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-800"
                           >
                             Renew Cash
                           </button>
@@ -739,8 +739,8 @@ export default function AdminConsolePage() {
                       <td className="py-2.5 whitespace-nowrap space-x-1.5">
                         {p.status === 'pending' && p.method === 'cash' && hasPermission(role, 'payments.cash_confirm') && (
                           <>
-                            <button onClick={() => confirmPendingCash(p.id)} className="rounded-lg bg-emerald-600 px-2 py-1 text-[11px] font-bold text-white">Confirm</button>
-                            <button onClick={() => rejectPendingCash(p.id)} className="rounded-lg bg-rose-600 px-2 py-1 text-[11px] font-bold text-white">Reject</button>
+                            <button onClick={() => confirmPendingCash(p.id)} className="rounded-lg bg-emerald-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-emerald-800">Confirm</button>
+                            <button onClick={() => rejectPendingCash(p.id)} className="rounded-lg bg-rose-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-rose-800">Reject</button>
                           </>
                         )}
                         {p.status === 'captured' && p.amountPaise > 0 && hasPermission(role, 'payments.reverse_refund') && (

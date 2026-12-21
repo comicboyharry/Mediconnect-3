@@ -96,7 +96,7 @@ export default function AnalyticsPage() {
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Console
             </Link>
             <h1 className="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
-              Business Intelligence &amp; Analytics
+              <span className="mc-gradient-text">Business Intelligence</span> &amp; Analytics
             </h1>
             <p className="text-sm text-slate-500">
               IST (Asia/Kolkata) ledger-backed metrics · Zero fabricated numbers · Incremental upgrade accounting enforced.

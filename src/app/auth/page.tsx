@@ -56,7 +56,7 @@ export default function AuthPage() {
               Role-Based Secure Portal
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-              One sign-in for members, partners &amp; operations.
+              One sign-in for <span className="mc-gradient-text">members, partners &amp; operations.</span>
             </h1>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               Access your digital membership pass, manage covered family members, verify QR cards at participating Indore facilities, or manage collections and analytics — strictly scoped to your authorized role.
@@ -76,7 +76,7 @@ export default function AuthPage() {
                   type="button"
                   onClick={() => { setMode('login'); setError(''); }}
                   className={`rounded-lg py-2 text-sm font-bold transition ${
-                    mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                    mode === 'login' ? 'mc-pill-active shadow-sm' : 'text-slate-500'
                   }`}
                 >
                   Sign In
@@ -85,7 +85,7 @@ export default function AuthPage() {
                   type="button"
                   onClick={() => { setMode('register'); setError(''); }}
                   className={`rounded-lg py-2 text-sm font-bold transition ${
-                    mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                    mode === 'register' ? 'mc-pill-active shadow-sm' : 'text-slate-500'
                   }`}
                 >
                   Create Account
