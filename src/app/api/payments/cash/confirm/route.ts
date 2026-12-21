@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requirePermission } from '@/lib/auth';
 import { cashConfirmSchema } from '@/lib/validation';
 import { confirmPendingCashPayment } from '@/lib/store';
+import { verifySameOrigin } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
+  const csrf = verifySameOrigin(req);
+  if (csrf) return csrf;
   const auth = await requirePermission('payments.cash_confirm');
   if (auth.error) return auth.error;
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getIntegrationStatus } from '@/lib/env';
 import { getDb } from '@/lib/store';
+import { probeSupabaseHealth } from '@/lib/store/supabase-store';
 
 export async function GET() {
   const status = getIntegrationStatus();
@@ -10,8 +11,9 @@ export async function GET() {
       const db = getDb();
       db.prepare('SELECT 1 AS ok').get();
       dbHealthy = true;
-    } else {
-      dbHealthy = status.supabaseConfigured;
+    } else if (status.dataBackend === 'supabase') {
+      // Real lightweight probe against Supabase instead of blindly trusting env-var presence
+      dbHealthy = await probeSupabaseHealth();
     }
   } catch {
     dbHealthy = false;
@@ -25,12 +27,6 @@ export async function GET() {
       timestamp: new Date().toISOString(),
       backend: status.dataBackend,
       dbHealthy,
-      integrations: {
-        supabaseConfigured: status.supabaseConfigured,
-        razorpayConfigured: status.razorpayConfigured,
-        razorpayWebhookConfigured: status.razorpayWebhookConfigured,
-        paymentSimulatorActive: status.paymentSimulatorActive,
-      },
     },
     { status: dbHealthy ? 200 : 503 }
   );

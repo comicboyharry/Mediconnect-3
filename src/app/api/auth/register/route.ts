@@ -3,8 +3,15 @@ import { registerSchema } from '@/lib/validation';
 import { registerMemberUser } from '@/lib/store';
 import { attachSessionCookie } from '@/lib/auth';
 import { getHomeRouteForRole } from '@/lib/rbac';
+import { checkRateLimit, getClientIp, rateLimitResponse, verifySameOrigin } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
+  const csrf = verifySameOrigin(req);
+  if (csrf) return csrf;
+  const ip = getClientIp(req);
+  const rl = checkRateLimit({ key: `register:${ip}`, maxRequests: 15, windowMs: 60_000 });
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
+
   try {
     const body = await req.json().catch(() => null);
     const parsed = registerSchema.safeParse(body);

@@ -9,6 +9,7 @@ import {
 } from '@/lib/store';
 import { createRazorpayOrder } from '@/lib/razorpay';
 import { generateReceiptNumber } from '@/lib/crypto';
+import { verifySameOrigin } from '@/lib/rate-limit';
 
 /**
  * POST /api/payments/razorpay/create-order
@@ -20,6 +21,8 @@ import { generateReceiptNumber } from '@/lib/crypto';
  * Client-supplied prices are completely ignored; price always comes from DB `membership_plans`.
  */
 export async function POST(req: NextRequest) {
+  const csrf = verifySameOrigin(req);
+  if (csrf) return csrf;
   const auth = await requireAuth();
   if (auth.error) return auth.error;
 
@@ -99,6 +102,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     const code = err instanceof Error ? err.message : 'ORDER_CREATION_FAILED';
+    if (code === 'IDEMPOTENCY_KEY_CONFLICT') {
+      return NextResponse.json(
+        { error: 'This idempotency key is already bound to another request.', code },
+        { status: 409 }
+      );
+    }
     if (code === 'ALREADY_ACTIVE_MEMBERSHIP') {
       return NextResponse.json(
         {

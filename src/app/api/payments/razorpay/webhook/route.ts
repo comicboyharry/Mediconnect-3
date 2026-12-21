@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyWebhookSignature } from '@/lib/razorpay';
-import { captureVerifiedOnlineIndividualPayment, markOnlinePaymentFailed } from '@/lib/store';
+import {
+  captureVerifiedOnlineIndividualPayment,
+  getPaymentByRazorpayOrderId,
+  markOnlinePaymentFailed,
+  recordWebhookAnomalyAudit,
+} from '@/lib/store';
 
 /**
  * POST /api/payments/razorpay/webhook
  * Authoritative async Razorpay webhook handler (idempotent via payment_events.external_event_id).
+ * Validates HMAC signature AND payload amount/currency consistency against stored order!
  */
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
@@ -36,16 +42,49 @@ export async function POST(req: NextRequest) {
 
   const orderId = paymentEntity?.order_id ? String(paymentEntity.order_id) : '';
   const paymentId = paymentEntity?.id ? String(paymentEntity.id) : '';
+  const webhookAmount = typeof paymentEntity?.amount === 'number' ? Math.round(paymentEntity.amount) : null;
+  const webhookCurrency = paymentEntity?.currency ? String(paymentEntity.currency).toUpperCase() : null;
 
   try {
     if ((event === 'payment.captured' || event === 'order.paid') && orderId && paymentId) {
+      const existing = getPaymentByRazorpayOrderId(orderId);
+      if (!existing) {
+        return NextResponse.json({ ok: true, note: 'Order not found in this environment.' });
+      }
+
+      // Consistency check: webhook amount & currency MUST match stored pending order!
+      if (webhookAmount !== null && webhookAmount !== existing.amountPaise) {
+        recordWebhookAnomalyAudit({
+          action: 'WEBHOOK_AMOUNT_MISMATCH',
+          entityId: existing.id,
+          summary: `Blocked webhook capture for ${orderId}: expected ${existing.amountPaise} paise, got ${webhookAmount} paise.`,
+          metadata: { orderId, paymentId, expectedPaise: existing.amountPaise, webhookAmount, eventId },
+        });
+        return NextResponse.json(
+          { error: 'Webhook amount does not match stored order.', code: 'AMOUNT_MISMATCH' },
+          { status: 400 }
+        );
+      }
+      if (webhookCurrency && webhookCurrency !== 'INR') {
+        recordWebhookAnomalyAudit({
+          action: 'WEBHOOK_CURRENCY_MISMATCH',
+          entityId: existing.id,
+          summary: `Blocked webhook capture for ${orderId}: unexpected currency ${webhookCurrency}.`,
+          metadata: { orderId, paymentId, webhookCurrency, eventId },
+        });
+        return NextResponse.json(
+          { error: 'Webhook currency must be INR.', code: 'CURRENCY_MISMATCH' },
+          { status: 400 }
+        );
+      }
+
       const res = captureVerifiedOnlineIndividualPayment({
         orderId,
         paymentId,
         externalEventId: eventId || `wh:${event}:${paymentId}`,
         actor: null,
         verifiedVia: 'webhook',
-        rawEventPayload: { event, orderId, paymentId },
+        rawEventPayload: { event, orderId, paymentId, webhookAmount, webhookCurrency },
       });
       return NextResponse.json({ ok: true, alreadyCaptured: res.alreadyCaptured });
     }

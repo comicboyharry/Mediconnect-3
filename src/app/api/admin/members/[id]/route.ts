@@ -31,6 +31,8 @@ export async function PATCH(
     });
     return NextResponse.json({ membership });
   } catch (err) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : 'Error' }, { status: 404 });
+    const code = err instanceof Error ? err.message : 'Error';
+    const status = code === 'MEMBERSHIP_NOT_FOUND' ? 404 : 409;
+    return NextResponse.json({ error: code, code }, { status });
   }
 }

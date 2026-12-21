@@ -24,7 +24,9 @@ export async function GET(req: NextRequest) {
   const search = req.nextUrl.searchParams.get('search') || undefined;
   const isFullAdmin = hasPermission(user.role, 'analytics.view_full');
 
-  const members = listMembersAdmin({ search, limit: 250 });
+  // F-08 FIX: Redact signed qrToken from bulk member lists for non-admin staff roles
+  const membersRaw = listMembersAdmin({ search, limit: 250 });
+  const members = isFullAdmin ? membersRaw : membersRaw.map((m) => ({ ...m, qrToken: '' }));
   const payments = hasPermission(user.role, 'payments.view_all')
     ? listPaymentsAdmin({ search, limit: 250 })
     : listPaymentsAdmin({ recordedBy: user.id, search, limit: 100 });

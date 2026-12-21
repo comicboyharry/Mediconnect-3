@@ -102,11 +102,13 @@ export function generateQrToken(cardNumber: string): string {
 
 export function verifyQrTokenFormat(token: string): { cardNumber: string; signatureValid: boolean } {
   const cleaned = token.trim().toUpperCase();
-  if (!cleaned.includes('.')) {
-    return { cardNumber: cleaned, signatureValid: false };
+  const parts = cleaned.split('.');
+  // Strictly reject missing signatures or extra dot segments (F-04 hardening)
+  if (parts.length !== 2) {
+    return { cardNumber: parts[0] || cleaned, signatureValid: false };
   }
-  const [cardNumber, sig] = cleaned.split('.');
-  if (!cardNumber || !sig) return { cardNumber: cleaned, signatureValid: false };
+  const [cardNumber, sig] = parts;
+  if (!cardNumber || !sig || sig.length !== 16) return { cardNumber, signatureValid: false };
   const expected = crypto
     .createHmac('sha256', getQrSecret())
     .update(`mc-card:${cardNumber}`)

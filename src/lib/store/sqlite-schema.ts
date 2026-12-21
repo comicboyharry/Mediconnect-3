@@ -258,4 +258,65 @@ CREATE TABLE IF NOT EXISTS system_settings (
   updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   updated_at TEXT NOT NULL
 );
+
+-- =============================================================================
+-- Append-only & immutability triggers (parity with Postgres 002_rls_and_rpcs.sql)
+-- =============================================================================
+CREATE TRIGGER IF NOT EXISTS trg_audit_logs_no_update
+BEFORE UPDATE ON audit_logs
+BEGIN
+  SELECT RAISE(ABORT, 'AUDIT_LOGS_APPEND_ONLY: UPDATE forbidden');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_audit_logs_no_delete
+BEFORE DELETE ON audit_logs
+BEGIN
+  SELECT RAISE(ABORT, 'AUDIT_LOGS_APPEND_ONLY: DELETE forbidden');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_payment_events_no_update
+BEFORE UPDATE ON payment_events
+BEGIN
+  SELECT RAISE(ABORT, 'PAYMENT_EVENTS_APPEND_ONLY: UPDATE forbidden');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_payment_events_no_delete
+BEFORE DELETE ON payment_events
+BEGIN
+  SELECT RAISE(ABORT, 'PAYMENT_EVENTS_APPEND_ONLY: DELETE forbidden');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_payments_no_delete
+BEFORE DELETE ON payments
+BEGIN
+  SELECT RAISE(ABORT, 'PAYMENTS_IMMUTABLE: DELETE forbidden — post refund/reversal counter-entry');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_payments_no_amount_edit
+BEFORE UPDATE OF amount_paise, method, kind, plan_code, member_id, membership_id ON payments
+BEGIN
+  SELECT RAISE(ABORT, 'PAYMENTS_IMMUTABLE: Core ledger fields cannot be overwritten');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_cash_receipts_no_update
+BEFORE UPDATE ON cash_receipts
+BEGIN
+  SELECT RAISE(ABORT, 'CASH_RECEIPTS_IMMUTABLE: UPDATE forbidden');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_cash_receipts_no_delete
+BEFORE DELETE ON cash_receipts
+BEGIN
+  SELECT RAISE(ABORT, 'CASH_RECEIPTS_IMMUTABLE: DELETE forbidden');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_family_cap_insert
+BEFORE INSERT ON family_members
+WHEN NEW.is_active = 1
+BEGIN
+  SELECT CASE
+    WHEN (SELECT COUNT(*) FROM family_members WHERE membership_id = NEW.membership_id AND is_active = 1) >= 4
+    THEN RAISE(ABORT, 'FAMILY_LIMIT_REACHED: Maximum 4 active dependents allowed')
+  END;
+END;
 `;

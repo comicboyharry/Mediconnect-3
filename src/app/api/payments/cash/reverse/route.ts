@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requirePermission } from '@/lib/auth';
 import { paymentReverseSchema } from '@/lib/validation';
 import { reverseOrRefundPayment } from '@/lib/store';
+import { verifySameOrigin } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
+  const csrf = verifySameOrigin(req);
+  if (csrf) return csrf;
   const auth = await requirePermission('payments.reverse_refund');
   if (auth.error) return auth.error;
 

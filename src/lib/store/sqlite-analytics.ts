@@ -249,7 +249,7 @@ export function computeAnalyticsSnapshot(db: DatabaseSync, filter: AnalyticsFilt
 
     if (inPeriod) {
       if (p.kind === 'new_membership' || p.kind === 'upgrade' || p.kind === 'renewal') {
-        if (p.status === 'captured') successAttempts++;
+        if (p.status === 'captured' || p.status === 'refunded' || p.status === 'reversed') successAttempts++;
         if (p.status === 'failed') failedAttempts++;
       }
 
@@ -257,7 +257,7 @@ export function computeAnalyticsSnapshot(db: DatabaseSync, filter: AnalyticsFilt
         pendingAmountPaise += amt;
       } else if (p.status === 'failed' && amt > 0) {
         failedAmountPaise += amt;
-      } else if (p.status === 'captured' && amt > 0) {
+      } else if ((p.status === 'captured' || p.status === 'refunded' || p.status === 'reversed') && amt > 0) {
         grossCollectedPaise += amt;
         if (p.method === 'razorpay') onlineCollectedPaise += amt;
         if (p.method === 'cash') {
@@ -304,7 +304,7 @@ export function computeAnalyticsSnapshot(db: DatabaseSync, filter: AnalyticsFilt
         }
       }
     } else if (inPrev) {
-      if (p.status === 'captured' && amt > 0) prevGrossCollectedPaise += amt;
+      if ((p.status === 'captured' || p.status === 'refunded' || p.status === 'reversed') && amt > 0) prevGrossCollectedPaise += amt;
       if ((p.kind === 'refund' || p.kind === 'reversal') && p.status === 'captured' && amt < 0) {
         prevRefundsPaise += Math.abs(amt);
       }

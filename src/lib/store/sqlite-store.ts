@@ -352,7 +352,7 @@ function buildMembershipSummary(db: DatabaseSync, membershipRow: Record<string, 
     .prepare(
       `SELECT COALESCE(SUM(amount_paise), 0) AS net_paid
        FROM payments
-       WHERE membership_id = ? AND status = 'captured'`
+       WHERE membership_id = ? AND status IN ('captured', 'refunded', 'reversed')`
     )
     .get(String(membershipRow.id)) as { net_paid: number };
   const netPaid = Number(netPaidRow.net_paid);
@@ -862,6 +862,10 @@ export function createPendingOnlineIndividualPayment(params: {
         .prepare('SELECT * FROM payments WHERE idempotency_key = ?')
         .get(params.idempotencyKey) as Record<string, unknown> | undefined;
       if (existingPay) {
+        // Strict ownership check: NEVER leak another member's order/membership via idempotency replay!
+        if (String(existingPay.member_id) !== profile.id) {
+          throw new Error('IDEMPOTENCY_KEY_CONFLICT');
+        }
         const ms = getMembershipSummaryById(String(existingPay.membership_id))!;
         return { payment: mapPayment(existingPay), membership: ms };
       }
@@ -949,8 +953,19 @@ export function captureVerifiedOnlineIndividualPayment(params: {
     }
 
     const now = nowIso();
-    // Idempotency guard: if already captured, return existing record cleanly
+    // Idempotency guard: if already captured, return existing record cleanly (and audit mismatched gateway payment ID)
     if (payRow.status === 'captured') {
+      if (payRow.razorpay_payment_id && String(payRow.razorpay_payment_id) !== params.paymentId) {
+        writeAudit(
+          db,
+          params.actor,
+          'PAYMENT_ID_MISMATCH_IGNORED',
+          'payment',
+          String(payRow.id),
+          `Ignored duplicate capture for ${params.orderId}: existing payment_id=${String(payRow.razorpay_payment_id)}, received=${params.paymentId}.`,
+          { orderId: params.orderId, existingPaymentId: payRow.razorpay_payment_id, receivedPaymentId: params.paymentId }
+        );
+      }
       if (params.externalEventId) {
         const dup = db
           .prepare('SELECT id FROM payment_events WHERE external_event_id = ?')
@@ -978,6 +993,12 @@ export function captureVerifiedOnlineIndividualPayment(params: {
     const plan = getPlan('individual');
     const endDate = addDaysIso(now, plan.validityDays);
 
+    // F-07 FIX: Guard against two different pending orders capturing against the same membership
+    const targetMs = db.prepare('SELECT status, end_date FROM memberships WHERE id = ?').get(String(payRow.membership_id)) as { status: string; end_date: string | null };
+    if (targetMs.status === 'active' && !isExpired(targetMs.end_date)) {
+      throw new Error('MEMBERSHIP_ALREADY_ACTIVE_DUPLICATE_PAYMENT');
+    }
+
     const upd = db.prepare(`
       UPDATE payments
       SET status = 'captured',
@@ -987,11 +1008,16 @@ export function captureVerifiedOnlineIndividualPayment(params: {
     `).run(params.paymentId, now, String(payRow.id));
 
     if (Number(upd.changes) === 0) {
-      return {
-        alreadyCaptured: true,
-        payment: mapPayment(db.prepare('SELECT * FROM payments WHERE id = ?').get(String(payRow.id)) as Record<string, unknown>),
-        membership: getMembershipSummaryById(String(payRow.membership_id))!,
-      };
+      const latest = db.prepare('SELECT * FROM payments WHERE id = ?').get(String(payRow.id)) as Record<string, unknown>;
+      if (latest.status === 'captured') {
+        return {
+          alreadyCaptured: true,
+          payment: mapPayment(latest),
+          membership: getMembershipSummaryById(String(payRow.membership_id))!,
+        };
+      }
+      // F-01 FIX: NEVER report alreadyCaptured:true for a failed/rejected/refunded payment!
+      throw new Error(`PAYMENT_INVALID_STATE_FOR_CAPTURE:${String(latest.status)}`);
     }
 
     db.prepare(`
@@ -1066,6 +1092,16 @@ export function markOnlinePaymentFailed(params: {
   });
 }
 
+export function recordWebhookAnomalyAudit(params: {
+  action: string;
+  entityId: string | null;
+  summary: string;
+  metadata?: Record<string, unknown>;
+}): void {
+  const db = getDb();
+  writeAudit(db, null, params.action, 'payment_webhook', params.entityId, params.summary, params.metadata ?? {});
+}
+
 // =============================================================================
 // CASH WORKFLOWS (DIRECT REGISTRATION, UPGRADE, CONFIRM, REJECT, REVERSE)
 // =============================================================================
@@ -1090,6 +1126,10 @@ export function createDirectCashMembership(params: {
         .prepare('SELECT * FROM payments WHERE idempotency_key = ?')
         .get(params.idempotencyKey) as Record<string, unknown> | undefined;
       if (existingPay) {
+        const existingMember = db.prepare('SELECT email FROM members WHERE id = ?').get(String(existingPay.member_id)) as { email: string } | undefined;
+        if (!existingMember || existingMember.email.toLowerCase() !== params.email.trim().toLowerCase()) {
+          throw new Error('IDEMPOTENCY_KEY_CONFLICT');
+        }
         const rec = db
           .prepare('SELECT r.*, u.full_name AS received_by_name FROM cash_receipts r LEFT JOIN users u ON u.id = r.received_by WHERE r.payment_id = ?')
           .get(String(existingPay.id)) as Record<string, unknown> | undefined;
@@ -1140,6 +1180,9 @@ export function createDirectCashMembership(params: {
         VALUES (?, ?, ?, ?, ?, 'member', NULL, 1, 0, ?, ?)
       `).run(userId, email, hashPassword(randomPw), params.fullName.trim(), params.phone, now, now);
     } else {
+      if (String(userRow.role) !== 'member') {
+        throw new Error('STAFF_EMAIL_CANNOT_BE_MEMBER');
+      }
       userId = String(userRow.id);
     }
 
@@ -1297,6 +1340,9 @@ export function upgradeIndividualToFamilyByCash(params: {
         .prepare('SELECT * FROM payments WHERE idempotency_key = ?')
         .get(params.idempotencyKey) as Record<string, unknown> | undefined;
       if (existingPay) {
+        if (String(existingPay.membership_id) !== params.membershipId) {
+          throw new Error('IDEMPOTENCY_KEY_CONFLICT');
+        }
         const upg = db
           .prepare('SELECT u.*, st.full_name AS processed_by_name FROM membership_upgrades u LEFT JOIN users st ON st.id = u.processed_by WHERE u.upgrade_payment_id = ?')
           .get(String(existingPay.id)) as Record<string, unknown>;
@@ -1350,9 +1396,9 @@ export function upgradeIndividualToFamilyByCash(params: {
     const indPlan = getPlan('individual');
     const famPlan = getPlan('family');
 
-    // Sum actual captured net payments for this membership (respects refunds/reversals)
+    // Sum actual captured/reversed net payments for this membership (respects full & partial refunds)
     const netPaidRow = db
-      .prepare("SELECT COALESCE(SUM(amount_paise), 0) AS net_paid FROM payments WHERE membership_id = ? AND status = 'captured'")
+      .prepare("SELECT COALESCE(SUM(amount_paise), 0) AS net_paid FROM payments WHERE membership_id = ? AND status IN ('captured', 'refunded', 'reversed')")
       .get(params.membershipId) as { net_paid: number };
     const previousPaidPaise = Number(netPaidRow.net_paid);
 
@@ -1531,7 +1577,7 @@ export function confirmPendingCashPayment(params: {
       endDate = addDaysIso(String(ms.end_date), plan.validityDays);
     }
 
-    db.prepare(`
+    const updCash = db.prepare(`
       UPDATE payments
       SET status = 'captured',
           approved_by = ?,
@@ -1540,6 +1586,10 @@ export function confirmPendingCashPayment(params: {
           notes = COALESCE(?, notes)
       WHERE id = ? AND status = 'pending'
     `).run(params.staff.id, receiptNumber, now, params.notes ?? null, params.paymentId);
+
+    if (Number(updCash.changes) !== 1) {
+      throw new Error('PAYMENT_NOT_PENDING:already_processed');
+    }
 
     db.prepare(`
       UPDATE memberships
@@ -1665,6 +1715,14 @@ export function reverseOrRefundPayment(params: {
       String(orig.membership_id)
     );
 
+    // Update original payment status ONLY when fully refunded/reversed (amount_paise remains immutable!)
+    if (revMagnitude === remainingPaise) {
+      db.prepare('UPDATE payments SET status = ? WHERE id = ?').run(
+        params.kind === 'refund' ? 'refunded' : 'reversed',
+        params.paymentId
+      );
+    }
+
     writeAudit(
       db,
       params.staff,
@@ -1689,6 +1747,9 @@ export function renewMembershipByCash(params: {
   return runInTx(db, () => {
     const ms = db.prepare('SELECT * FROM memberships WHERE id = ?').get(params.membershipId) as Record<string, unknown> | undefined;
     if (!ms) throw new Error('MEMBERSHIP_NOT_FOUND');
+    if (ms.status === 'suspended' || ms.status === 'revoked') {
+      throw new Error('MEMBERSHIP_SUSPENDED_OR_REVOKED');
+    }
 
     const targetPlanCode = params.planCode ?? (ms.plan_code as PlanCode);
     const plan = getPlan(targetPlanCode);
@@ -1831,7 +1892,20 @@ export function verifyMembershipCode(params: {
     }
   }
 
-  const effectivePartnerId = params.actor?.role === 'partner' ? params.actor.partnerId : (params.partnerId ?? null);
+  // Anti-spoofing defence-in-depth: only partner/staff actors may attribute scans to partners or privileged channels
+  const isPrivileged = Boolean(params.actor && params.actor.role !== 'member');
+  const effectivePartnerId =
+    params.actor?.role === 'partner'
+      ? params.actor.partnerId
+      : isPrivileged
+      ? (params.partnerId ?? null)
+      : null;
+  const effectiveChannel =
+    params.actor?.role === 'partner'
+      ? 'partner_portal'
+      : isPrivileged
+      ? params.channel
+      : 'public_verify';
   const logId = generateId('ver');
   db.prepare(`
     INSERT INTO verifications (
@@ -1844,9 +1918,9 @@ export function verifyMembershipCode(params: {
     result,
     effectivePartnerId,
     params.actor?.id ?? null,
-    params.channel,
+    effectiveChannel,
     params.serviceCategory ?? null,
-    params.notes ?? null,
+    isPrivileged ? (params.notes ?? null) : null,
     nowIso()
   );
 
@@ -1869,7 +1943,6 @@ export function verifyMembershipCode(params: {
   });
 
   // Public unauthenticated verify masks full holder name and hides dependent names (anti-PII leakage!)
-  const isPrivileged = Boolean(params.actor && params.actor.role !== 'member');
   const maskedName = (() => {
     const parts = summary.memberName.trim().split(/\s+/);
     if (parts.length === 1) return `${parts[0].slice(0, 2)}***`;
@@ -1928,6 +2001,25 @@ export function updateMembershipStatusAdmin(params: {
   return runInTx(db, () => {
     const ms = db.prepare('SELECT * FROM memberships WHERE id = ?').get(params.membershipId) as Record<string, unknown> | undefined;
     if (!ms) throw new Error('MEMBERSHIP_NOT_FOUND');
+    // F-06 FIX: Prevent activating an unpaid/pending membership without a verified payment or confirmed cash receipt
+    if (params.status === 'active') {
+      if (ms.status === 'pending_payment') {
+        throw new Error('CANNOT_ACTIVATE_UNPAID_MEMBERSHIP');
+      }
+      if (!ms.end_date || isExpired(String(ms.end_date))) {
+        throw new Error('CANNOT_ACTIVATE_EXPIRED_MEMBERSHIP');
+      }
+      const paidCnt = Number(
+        (
+          db
+            .prepare("SELECT COUNT(*) AS cnt FROM payments WHERE membership_id = ? AND status = 'captured' AND amount_paise > 0")
+            .get(params.membershipId) as { cnt: number }
+        ).cnt
+      );
+      if (paidCnt === 0) {
+        throw new Error('CANNOT_ACTIVATE_WITHOUT_CAPTURED_PAYMENT');
+      }
+    }
     db.prepare('UPDATE memberships SET status = ?, updated_at = ? WHERE id = ?').run(params.status, nowIso(), params.membershipId);
     writeAudit(
       db,
